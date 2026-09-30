@@ -30,7 +30,9 @@ Live captions for your Mac’s audio — even when your Mac is muted.
 
 ## Install
 
-Requires an **Apple Silicon Mac, macOS 14.2+**, and Xcode or Command Line Tools. Building from source is currently recommended:
+Requires an **Apple Silicon Mac with macOS 14.2+**. Download `Transcriber-macOS-arm64.zip` from [Releases](https://github.com/NeilLint/Transcriber/releases/latest), unzip it and move the app into Applications.
+
+Alternatively, build from source with Xcode or Command Line Tools:
 
 ```sh
 git clone https://github.com/NeilLint/Transcriber.git

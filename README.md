@@ -30,7 +30,9 @@ Mac 系统音频实时转录，静音时也能显示字幕。
 
 ## 安装
 
-需要 **Apple Silicon Mac、macOS 14.2+**，以及 Xcode 或 Command Line Tools。目前推荐从源码构建：
+需要 **Apple Silicon Mac、macOS 14.2+**。从 [Releases](https://github.com/NeilLint/Transcriber/releases/latest) 下载 `Transcriber-macOS-arm64.zip`，解压后将应用移入「应用程序」。
+
+也可从源码构建（需要 Xcode 或 Command Line Tools）：
 
 ```sh
 git clone https://github.com/NeilLint/Transcriber.git
