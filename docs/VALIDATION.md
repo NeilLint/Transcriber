@@ -1,40 +1,16 @@
-# Validation / 验证说明
+# Testing
 
-## Scope
-
-The initial local validation was performed on 2026-09-29 using an Apple Silicon Mac, macOS 27.0.1 and the built-in speakers. The app build target is macOS 14.2; the minimum deployment target itself has not been tested on every OS release.
-
-| Condition | Observed RMS | Result |
-| --- | ---: | --- |
-| Normal system volume (6) | 0.08242113 | Reference phrase recognized |
-| System volume zero | 0.08242138 | Reference phrase recognized |
-| System mute enabled | 0.08242137 | Reference phrase recognized |
-
-The probe played a fixed Chinese phrase through `afplay`, captured system output through Core Audio and sent that captured audio to ASR. It did not upload the source audio file directly. All three runs reported zero dropped buffers and a final service response. Matching ignores punctuation and the service’s normalization of 三点 to 3点.
-
-Native-app follow-up checks covered 62 seconds of leading silence, two phrases separated by a four-second pause, caption pinning and background transparency (50% setting measured approximately 0.502 alpha). Mouse movement and resize controls were tested separately. Raw local evidence contains recordings and is deliberately excluded from the public repository. These figures are reported observations, not a public benchmark dataset.
-
-## Offline regression
+## Offline checks
 
 ```sh
 zsh scripts/test-app.sh
 ```
 
-The base suite contains 15 checks: gzip round trips, binary frame construction/parsing, malformed-frame rejection, partial-result replacement and reconnect timeline behavior. It needs no credentials and makes no network requests.
+The 15 checks cover compression, binary protocol parsing, malformed frames, partial-result correction and reconnect timelines. No API key or network access is needed. GitHub Actions also builds and validates the app bundle.
 
-An optional local JSON fixture from the original probe adds a real-server-response replay check:
+## Live smoke test
 
-```sh
-zsh scripts/test-app.sh /path/to/your/case.asr.json
-```
-
-Fixtures are not bundled. CI runs only the offline suite, native build and bundle verification. UI language/layout is checked with the [demo workflow](SCREENSHOTS.md).
-
-## Native end-to-end test
-
-Quit all running Transcriber instances before starting. Pause unrelated playback: the test captures system output and sends it to Doubao. This requires a real speech API key and provider quota. It generates test speech with the macOS Tingting voice; install that voice in macOS settings if unavailable. Audio is audible if the Mac is unmuted. The script preserves system volume and mute settings.
-
-The test checks the default pinned-caption configuration, so enable caption pinning in Settings before running it.
+Build and quit Transcriber first. Configure your speech API key, enable caption pinning and pause unrelated playback: this test captures system audio and sends it to Doubao, consuming service quota. It uses the macOS Tingting voice and preserves system volume/mute settings; generated speech is audible if unmuted.
 
 ```sh
 zsh scripts/build-app.sh
@@ -43,27 +19,10 @@ python3 scripts/smoke-app.py --idle 62
 python3 scripts/smoke-app.py --repeat 2
 ```
 
-Only explicit `--smoke-test` launches write PCM, service events and snapshot diagnostics. Output is saved under the ignored `artifacts/` directory. Demo mode is separate: it neither exercises the network nor proves recognition quality.
+Explicit smoke-test mode saves audio, service events and results under the ignored `artifacts/` directory. Normal app operation does not save recordings. A source checkout can read `DOUBAO_VOICE_APIKEY` from its ignored `.env` when no Keychain key is configured; use `.env.example` as a template.
 
-## Original mute-comparison probe
+## Coverage
 
-The older probe temporarily changes system volume/mute, plays fixed speech and restores the prior state. It uses Python only for development; the native application does not depend on Python.
+Local checks on an Apple Silicon Mac with built-in speakers covered normal volume, zero system volume, system mute, speech following 62 seconds of silence, and two phrases separated by four seconds. Caption pinning, transparency, dragging, resizing and language switching were also checked.
 
-```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install -r prototype/requirements.txt
-zsh scripts/build-probe.sh
-.venv/bin/python prototype/verify.py
-```
-
-Use the ignored `.env` file for `DOUBAO_VOICE_APIKEY`. Pause other audio before testing. The probe creates a local restoration script alongside evidence for recovery if the process is force-killed.
-
-## Not yet established
-
-- Accuracy or stable end-to-end latency across a representative dataset.
-- Behavior across all Bluetooth, HDMI, virtual or protected-media outputs.
-- Exhaustive testing of every selectable ASR resource or billing mode.
-- Intel builds, signed/notarized distribution and long-session stress testing.
-- Robustness of the energy gate for very quiet speech or continuous background music.
-
-中文摘要：目前验证的是单机上的静音采集可行性和主要功能。离线回归不需要密钥；端到端测试会上传系统音频并消耗服务额度。截图中的示例文字不能作为识别准确率证据。
+These are functional checks, not accuracy benchmarks. Bluetooth/HDMI devices, protected media, very quiet speech and long sessions need further validation. UI screenshots use synthetic text and do not test recognition; see [screenshot reproduction](SCREENSHOTS.md).

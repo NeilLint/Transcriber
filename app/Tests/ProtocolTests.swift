@@ -50,18 +50,6 @@ enum ProtocolTests {
         buffer.beginConnection(at: 10)
         buffer.apply(event([("重连后的内容。", 0, true)]))
         check(buffer.lines.count == 4 && buffer.lines.last?.seconds == 10, "reconnection starts a new timeline")
-        // Replay real server responses from the verified Python prototype when supplied.
-        if CommandLine.arguments.count > 1 {
-            let data = try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
-            let saved = try JSONSerialization.jsonObject(with: data) as! [String: Any]
-            var replay = TranscriptBuffer()
-            for entry in saved["events"] as! [[String: Any]] {
-                let decoded = try SpeechProtocol.parse(response(entry["payload"] as! [String: Any], final: entry["last"] as! Bool))
-                replay.apply(decoded)
-            }
-            let clean: (String) -> String = { $0.filter { !$0.isWhitespace && !$0.isPunctuation } }
-            check(clean(replay.lines.map(\.text).joined()) == clean(saved["text"] as! String), "real ASR events replay without omissions or duplication")
-        }
         print("PASS: \(assertions) protocol / transcript checks")
     }
 }

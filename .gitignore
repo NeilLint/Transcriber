@@ -15,7 +15,3 @@ run.log
 *.log
 .idea/
 .trae/
-# Locally supplied vendor references are not redistributed under our license.
-docs/sauc_python/
-docs/doubao_llm_access.py
-docs/realtime_voice_recogination(sauc).md
