@@ -1,0 +1,26 @@
+name: macOS
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Protocol and transcript tests
+        run: zsh scripts/test-app.sh
+      - name: Build native app
+        run: zsh scripts/build-app.sh
+      - name: Validate app bundle
+        run: |
+          plutil -lint .build/Transcriber.app/Contents/Info.plist
+          codesign --verify --deep --strict .build/Transcriber.app
+      - name: Package
+        run: zsh scripts/package-app.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Transcriber-arm64
+          path: dist/Transcriber.zip

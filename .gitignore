@@ -1,0 +1,21 @@
+.env
+.env.*
+!.env.example
+.venv/
+.build/
+dist/
+artifacts/
+__pycache__/
+*.pyc
+.DS_Store
+run.log
+*.pcm
+*.wav
+*.aiff
+*.log
+.idea/
+.trae/
+# Locally supplied vendor references are not redistributed under our license.
+docs/sauc_python/
+docs/doubao_llm_access.py
+docs/realtime_voice_recogination(sauc).md
