@@ -1,1 +1,1 @@
-"NSAudioCaptureUsageDescription" = "Transcriber 需要采集 Mac 应用播放的音频，以实时显示字幕。系统静音时也能转录，不会使用麦克风。";
+"NSAudioCaptureUsageDescription" = "Transcriber 采集 Mac 应用播放的音频，发送至豆包识别，并将录音和文字保存在本机。不会使用麦克风。";

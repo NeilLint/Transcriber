@@ -40,7 +40,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         model.$phase.sink { [weak self] _ in
             DispatchQueue.main.async { self?.updateStatus(); self?.writeDiagnostics() }
         }.store(in: &subscriptions)
-        model.$lines.sink { [weak self] _ in
+        model.$fileProgress.map { $0 != nil }.removeDuplicates().sink { [weak self] _ in
+            DispatchQueue.main.async { self?.updateStatus() }
+        }.store(in: &subscriptions)
+        model.$liveLines.sink { [weak self] _ in
             self?.eventCount += 1
             DispatchQueue.main.async { self?.writeDiagnostics() }
         }.store(in: &subscriptions)
@@ -57,7 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
                 Task { await captureDocumentation(to: directory) }
             }
         }
-        if let index = arguments.firstIndex(of: "--smoke-test"), index + 1 < arguments.count {
+        if !model.isDemo, let index = arguments.firstIndex(of: "--smoke-test"), index + 1 < arguments.count {
             testDirectory = URL(fileURLWithPath: arguments[index + 1], isDirectory: true)
             try? FileManager.default.createDirectory(at: testDirectory!, withIntermediateDirectories: true)
             model.diagnosticsDirectory = testDirectory
@@ -70,6 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
                 try? await Task.sleep(for: .seconds(seconds))
                 await model.stop()
                 writeDiagnostics(completed: true)
+                NSApp.terminate(nil)
             }
         }
     }
@@ -220,13 +224,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         return item
     }
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
-        if menuItem.action == #selector(toggleRecording) { return model.phase != .stopping }
+        if menuItem.action == #selector(toggleRecording) { return model.phase != .stopping && !model.isTranscribingFile }
         if menuItem.action == #selector(exportTranscript) { return !model.lines.isEmpty }
         return true
     }
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool { showMain(); return true }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        model.cancelRetranscription()
+        model.player.stop()
         if model.isActive {
             Task { await model.stop(); model.saveSession(); sender.reply(toApplicationShouldTerminate: true) }
             return .terminateLater

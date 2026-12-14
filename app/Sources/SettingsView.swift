@@ -106,34 +106,34 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 9) {
                 Text("API Key").font(.system(size: 12, weight: .medium))
                 SecureField(L("输入豆包语音服务的 API Key", "Enter your Doubao speech API key"), text: $draft)
-                    .textFieldStyle(.roundedBorder).controlSize(.large).disabled(model.isActive || model.isDemo)
+                    .textFieldStyle(.roundedBorder).controlSize(.large).disabled(model.busy || model.isDemo)
                 Text(L("保存后安全存放在 macOS 钥匙串中。", "Stored securely in macOS Keychain when saved.")).font(.system(size: 10)).foregroundStyle(.tertiary)
             }
             VStack(alignment: .leading, spacing: 9) {
-                Text(L("识别模型", "Recognition model")).font(.system(size: 12, weight: .medium))
-                Picker(L("识别模型", "Recognition model"), selection: $preferences.resource) {
+                Text(L("实时识别模型", "Live recognition model")).font(.system(size: 12, weight: .medium))
+                Picker(L("实时识别模型", "Live recognition model"), selection: $preferences.resource) {
                     Text(L("豆包语音 2.0 · 小时版", "Doubao ASR 2.0 · Duration")).tag("volc.seedasr.sauc.duration")
                     Text(L("豆包语音 2.0 · 并发版", "Doubao ASR 2.0 · Concurrent")).tag("volc.seedasr.sauc.concurrent")
                     Text(L("豆包语音 1.0 · 小时版", "Doubao ASR 1.0 · Duration")).tag("volc.bigasr.sauc.duration")
                     Text(L("豆包语音 1.0 · 并发版", "Doubao ASR 1.0 · Concurrent")).tag("volc.bigasr.sauc.concurrent")
-                }.labelsHidden().disabled(model.isActive || model.isDemo)
+                }.labelsHidden().disabled(model.busy || model.isDemo)
             }
             HStack {
                 if let error = preferences.keyError { Text(error).font(.system(size: 11)).foregroundStyle(.red) }
                 else if saved { Label(L("已保存", "Saved"), systemImage: "checkmark.circle.fill").font(.system(size: 11)).foregroundStyle(.green) }
                 Spacer()
-                Button(L("保存密钥", "Save key")) { saved = preferences.saveKey(draft) }.buttonStyle(.borderedProminent).disabled(model.isActive || model.isDemo)
+                Button(L("保存密钥", "Save key")) { saved = preferences.saveKey(draft) }.buttonStyle(.borderedProminent).disabled(model.busy || model.isDemo)
             }
             Divider()
             VStack(alignment: .leading, spacing: 10) {
                 Label(L("仅采集系统音频，不使用麦克风", "System audio only. No microphone access."), systemImage: "desktopcomputer")
-                Label(L("音频发送至豆包识别，不在本地保存录音", "Audio goes to Doubao; recordings are not saved locally."), systemImage: "lock.shield")
-                Label(L("转录文字自动保存在本机", "Transcripts are saved on this Mac."), systemImage: "doc.text")
+                Label(L("实时识别与重新转写均会向豆包发送音频", "Live and file transcription send audio to Doubao."), systemImage: "lock.shield")
+                Label(L("录音与转录文字保存在本机，可从历史记录回放", "Recordings and text are saved on this Mac. Replay in History."), systemImage: "doc.text")
             }.font(.system(size: 11)).foregroundStyle(.secondary)
             Button(L("打开系统录制权限设置", "Open system recording permissions")) {
                 NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!)
             }.font(.system(size: 11)).buttonStyle(.link)
-            if model.isActive { Text(L("结束当前转录后，可修改语音服务设置。", "Stop transcription before changing the speech service.")).font(.system(size: 11)).foregroundStyle(.secondary) }
+            if model.busy { Text(L("结束当前转录后，可修改语音服务设置。", "Stop transcription before changing the speech service.")).font(.system(size: 11)).foregroundStyle(.secondary) }
         }
     }
 }
